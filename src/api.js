@@ -2,6 +2,7 @@ const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3333/api/v1';
 
 const MENSAGENS_POR_STATUS = {
   400: 'Dados inválidos. Confira os campos.',
+  401: 'Sua sessão expirou. Entre novamente.',
   404: 'Item não encontrado.',
   409: 'Já existe um item com esses dados.',
   422: 'A operação viola uma regra de negócio.',
@@ -30,7 +31,8 @@ async function lerCorpo(resposta) {
 async function requisitar(caminho, opcoes = {}) {
   let resposta;
   try {
-    resposta = await fetch(`${BASE_URL}${caminho}`, opcoes);
+    // credentials: 'include' envia o cookie de sessão do Better Auth para a API (outra porta)
+    resposta = await fetch(`${BASE_URL}${caminho}`, { credentials: 'include', ...opcoes });
   } catch (erro) {
     if (erro.name === 'AbortError') throw erro;
     throw new ErroApi(0, 'Não foi possível conectar à API. Verifique se ela está rodando.');
@@ -64,6 +66,10 @@ export function apiPost(caminho, dados) {
 
 export function apiPut(caminho, dados) {
   return requisitar(caminho, comJson('PUT', dados));
+}
+
+export function apiPatch(caminho, dados = {}) {
+  return requisitar(caminho, comJson('PATCH', dados));
 }
 
 export function apiDelete(caminho) {

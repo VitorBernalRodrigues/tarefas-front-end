@@ -154,6 +154,11 @@ button:disabled {
   background: var(--verde-escuro);
 }
 
+.botao-status {
+  color: var(--verde);
+  border-color: var(--verde);
+}
+
 .botao-perigo {
   color: var(--vermelho);
 }
@@ -280,7 +285,74 @@ button:disabled {
   color: var(--vermelho);
 }
 
+.sessao {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+.usuario-logado {
+  font-weight: 600;
+}
+
+.tela-carregando {
+  text-align: center;
+}
+
+.tela-auth {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.cartao-auth {
+  width: min(380px, 100%);
+  padding: 28px;
+  border: 1px solid var(--linha);
+  border-top: 3px solid var(--verde);
+  border-radius: 4px;
+}
+
+.cartao-auth h1 {
+  font-size: 1.4rem;
+}
+
+.subtitulo {
+  color: var(--apagado);
+}
+
+.dica {
+  font-size: 0.85rem;
+  color: var(--apagado);
+}
+
+.troca-tela {
+  font-size: 0.92rem;
+  color: var(--apagado);
+  text-align: center;
+}
+
+.botao-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--verde);
+  text-decoration: underline;
+}
+
+.botao-link:hover:not(:disabled) {
+  background: none;
+  color: var(--verde-escuro);
+}
+
 @media (max-width: 760px) {
+  .sessao {
+    flex-wrap: wrap;
+  }
+
   .conteudo {
     grid-template-columns: 1fr;
     gap: 32px;

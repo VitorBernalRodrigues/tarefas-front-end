@@ -31,4 +31,38 @@ describe('CartaoTarefa', () => {
     expect(aoEditar).toHaveBeenCalledWith(tarefa);
     expect(aoExcluir).toHaveBeenCalledWith(tarefa);
   });
+
+  it('mostra "Em andamento" só para tarefa Pendente e chama aoIniciar', () => {
+    const aoIniciar = vi.fn();
+    render(<CartaoTarefa tarefa={tarefa} aoEditar={() => {}} aoExcluir={() => {}} aoIniciar={aoIniciar} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Em andamento' }));
+
+    expect(aoIniciar).toHaveBeenCalledWith(tarefa);
+    expect(screen.queryByRole('button', { name: 'Concluído' })).not.toBeInTheDocument();
+  });
+
+  it('mostra "Concluído" só para tarefa Em Andamento e chama aoConcluir', () => {
+    const emAndamento = { ...tarefa, status: 'Em Andamento' };
+    const aoConcluir = vi.fn();
+    render(<CartaoTarefa tarefa={emAndamento} aoEditar={() => {}} aoExcluir={() => {}} aoConcluir={aoConcluir} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Concluído' }));
+
+    expect(aoConcluir).toHaveBeenCalledWith(emAndamento);
+    expect(screen.queryByRole('button', { name: 'Em andamento' })).not.toBeInTheDocument();
+  });
+
+  it('não mostra botões de status para tarefa Concluída', () => {
+    render(<CartaoTarefa tarefa={{ ...tarefa, status: 'Concluída' }} aoEditar={() => {}} aoExcluir={() => {}} />);
+
+    expect(screen.queryByRole('button', { name: 'Em andamento' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Concluído' })).not.toBeInTheDocument();
+  });
+
+  it('desabilita o botão de status enquanto a requisição está em curso', () => {
+    render(<CartaoTarefa tarefa={tarefa} aoEditar={() => {}} aoExcluir={() => {}} ocupada />);
+
+    expect(screen.getByRole('button', { name: 'Em andamento' })).toBeDisabled();
+  });
 });
