@@ -6,7 +6,15 @@ const CLASSE_STATUS = {
   'Concluída': 'selo-concluida',
 };
 
-export default function CartaoTarefa({ tarefa, aoEditar, aoExcluir, emEdicao = false }) {
+export default function CartaoTarefa({
+  tarefa,
+  aoEditar,
+  aoExcluir,
+  aoIniciar = () => {},
+  aoConcluir = () => {},
+  emEdicao = false,
+  ocupada = false,
+}) {
   const atrasada = estaAtrasada(tarefa);
   const classes = ['cartao'];
   if (emEdicao) classes.push('cartao-editando');
@@ -25,6 +33,16 @@ export default function CartaoTarefa({ tarefa, aoEditar, aoExcluir, emEdicao = f
           {atrasada && <span className="selo selo-atrasada">Atrasada</span>}
         </span>
         <div className="acoes">
+          {tarefa.status === 'Pendente' && (
+            <button type="button" className="botao-status" onClick={() => aoIniciar(tarefa)} disabled={ocupada}>
+              Em andamento
+            </button>
+          )}
+          {tarefa.status === 'Em Andamento' && (
+            <button type="button" className="botao-status" onClick={() => aoConcluir(tarefa)} disabled={ocupada}>
+              Concluído
+            </button>
+          )}
           <button type="button" className="botao-secundario" onClick={() => aoEditar(tarefa)}>
             Editar
           </button>

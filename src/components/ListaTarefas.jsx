@@ -1,6 +1,17 @@
 import CartaoTarefa from './CartaoTarefa.jsx';
 
-export default function ListaTarefas({ tarefas, carregando, erro, temBusca, idEmEdicao, aoEditar, aoExcluir }) {
+export default function ListaTarefas({
+  tarefas,
+  carregando,
+  erro,
+  temBusca,
+  idEmEdicao,
+  idOcupada,
+  aoEditar,
+  aoExcluir,
+  aoIniciar,
+  aoConcluir,
+}) {
   if (carregando) {
     return <p className="estado">Carregando tarefas...</p>;
   }
@@ -24,8 +35,11 @@ export default function ListaTarefas({ tarefas, carregando, erro, temBusca, idEm
           key={tarefa.id}
           tarefa={tarefa}
           emEdicao={tarefa.id === idEmEdicao}
+          ocupada={tarefa.id === idOcupada}
           aoEditar={aoEditar}
           aoExcluir={aoExcluir}
+          aoIniciar={aoIniciar}
+          aoConcluir={aoConcluir}
         />
       ))}
     </div>
