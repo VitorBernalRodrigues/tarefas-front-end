@@ -1,6 +1,6 @@
 # Gerenciador de Tarefas
 
-Aplicação React que gerencia as tarefas de uma equipe (cadastrar, listar, editar, excluir e buscar), consumindo o recurso `/tarefas` da API Express do PTAS3.
+Aplicação React que gerencia as tarefas de uma equipe (cadastrar, listar, editar, excluir e buscar), consumindo o recurso `/tarefas` da API Express do PTAS3. Tem telas de login e cadastro (com [Better Auth](https://www.better-auth.com/)) e um dashboard, que só aparece para quem está logado.
 
 **Tema:** gerenciamento de tarefas e produtividade de equipes (mesmo tema da API).
 
@@ -9,7 +9,21 @@ Aplicação React que gerencia as tarefas de uma equipe (cadastrar, listar, edit
 - Repositório da API: https://github.com/VitorBernalRodrigues/api-tarefas
 - Base URL: `http://localhost:3333/api/v1` (configurável em `VITE_API_URL`)
 - Listas chegam no envelope `{ data, meta }` e erros em `{ type, message }`.
-- A API libera CORS para `http://localhost:5173`.
+- A API libera CORS para `http://localhost:5173`, com credenciais (cookie de sessão).
+- Login e cadastro: rotas `/api/auth/*` do Better Auth, em `http://localhost:3333` (configurável em `VITE_AUTH_URL`).
+- Todas as rotas de `/api/v1` exigem login; sem sessão a API responde `401`.
+
+## Telas
+
+A troca de telas é feita com estado no React (`useState`), sem biblioteca de rotas:
+
+| Tela        | Quando aparece                    | O que faz                                                    |
+| ----------- | --------------------------------- | ------------------------------------------------------------ |
+| Login       | Sem sessão (tela inicial)         | E-mail e senha; erro "E-mail ou senha incorretos."           |
+| Cadastro    | Clicando em "Criar conta"         | Nome, e-mail, senha e confirmação; já entra após cadastrar   |
+| Dashboard   | Com sessão ativa                  | CRUD de tarefas, "Olá, nome" e botão "Sair"                  |
+
+O `App.jsx` usa `authClient.useSession()` do Better Auth: depois de entrar, cadastrar ou sair, a sessão muda e a tela troca sozinha. Recarregar a página mantém o login (cookie).
 
 ### Rotas usadas
 
@@ -75,19 +89,28 @@ npm run build
 
 ```
 src/
-├── api.js                     helper de API (único arquivo com fetch)
-├── utils/tarefas.js           funções puras: validar, filtrar, formatar
+├── api.js                     helper de API (único arquivo com fetch), envia o cookie de sessão
+├── auth.js                    cliente do Better Auth: entrar, cadastrar e sair
+├── utils/
+│   ├── tarefas.js             funções puras: validar, filtrar, formatar
+│   └── autenticacao.js        funções puras: validar login/cadastro e traduzir erros do Better Auth
 ├── components/
+│   ├── TelaLogin.jsx          tela de login
+│   ├── TelaCadastro.jsx       tela de cadastro
+│   ├── Dashboard.jsx          dashboard: cabeçalho com usuário + CRUD de tarefas
 │   ├── Busca.jsx              campo de busca por título
 │   ├── CartaoTarefa.jsx       cartão de uma tarefa
 │   ├── FormularioTarefa.jsx   formulário de cadastro e edição
 │   └── ListaTarefas.jsx       lista com estados de carregando, erro e vazio
-├── App.jsx                    estado da aplicação e chamadas à API
+├── App.jsx                    decide a tela (login, cadastro ou dashboard) pela sessão
 └── App.css                    estilos
 ```
 
 ## Funcionalidades
 
+- **Login e cadastro:** validação no front antes de chamar a API (e-mail, senha com no mínimo 8 caracteres, confirmação de senha) e mensagens em português para os erros do Better Auth.
+- **Sair:** o botão "Sair" do dashboard encerra a sessão e volta para o login.
+- **Mudar status:** tarefa Pendente mostra o botão "Em andamento" (`PATCH /tarefas/:id/iniciar`) e tarefa Em Andamento mostra "Concluído" (`PATCH /tarefas/:id/concluir`). O botão fica desabilitado durante a requisição e as regras de negócio da API (limite de 3 em andamento, subtarefas pendentes) aparecem como aviso.
 - **Listar:** a lista carrega no primeiro render com `useEffect` e `AbortController`, com estados de carregando, erro e vazio.
 - **Cadastrar:** o formulário envia `POST`, limpa os campos e adiciona a tarefa na lista sem refazer o `GET`.
 - **Editar:** o botão "Editar" preenche o formulário, o envio vira `PUT` e a lista é atualizada com `map`. "Cancelar" volta ao modo de cadastro.
